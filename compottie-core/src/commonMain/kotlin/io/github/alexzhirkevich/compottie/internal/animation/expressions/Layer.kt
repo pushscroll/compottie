@@ -53,7 +53,7 @@ private fun ScriptRuntime.convert(
 ) : JsAny {
 
     val layerMatrix = layer.totalTransformMatrix(state, toComp = toComp)
-    val compMatrix = state.thisComp.transformMatrix(state)
+    val compMatrix = Matrix().apply { fastSetFrom(state.thisComp.transformMatrix(state)) }
 
     val conversionMatrix = Matrix()
 
