@@ -19,11 +19,23 @@ internal class CompoundTrimPath(
     private val contents : List<TrimPathShape>
 ) {
 
+    private val scratch = TrimPathScratch()
+
     fun apply(path: Path, state: AnimationState) {
         contents.fastForEachReversed {
-            path.applyTrimPath(it, state)
+            path.applyTrimPath(it, state, scratch)
         }
     }
+}
+
+/**
+ * The measure and temp paths of [applyTrimPath]. Each shape owns one, so two threads that draw
+ * two compositions at the same time never share them.
+ */
+internal class TrimPathScratch {
+    val pathMeasure by lazy(LazyThreadSafetyMode.NONE) { ExtendedPathMeasure() }
+    val tempPath by lazy(LazyThreadSafetyMode.NONE) { Path() }
+    val tempPath2 by lazy(LazyThreadSafetyMode.NONE) { Path() }
 }
 
 internal fun CompoundSimultaneousTrimPath(contents: List<Content>) : CompoundTrimPath? {
@@ -34,7 +46,11 @@ internal fun CompoundSimultaneousTrimPath(contents: List<Content>) : CompoundTri
         ?.let { CompoundTrimPath(it) }
 }
 
-internal fun Path.applyTrimPath(trimPath: TrimPathShape, state: AnimationState) {
+internal fun Path.applyTrimPath(
+    trimPath: TrimPathShape,
+    state: AnimationState,
+    scratch: TrimPathScratch,
+) {
     if (trimPath.isHidden(state)) {
         return
     }
@@ -45,22 +61,21 @@ internal fun Path.applyTrimPath(trimPath: TrimPathShape, state: AnimationState) 
     applyTrimPath(
         startValue = start,
         endValue = end,
-        offsetValue = offset / 360f
+        offsetValue = offset / 360f,
+        scratch = scratch,
     )
 }
 
-
-private val pathMeasure by lazy {
-    ExtendedPathMeasure()
-}
-private val tempPath = Path()
-private val tempPath2 = Path()
 
 internal fun Path.applyTrimPath(
     startValue: Float,
     endValue: Float,
     offsetValue: Float,
+    scratch: TrimPathScratch,
 ) {
+    val pathMeasure = scratch.pathMeasure
+    val tempPath = scratch.tempPath
+    val tempPath2 = scratch.tempPath2
     pathMeasure.setPath(this, false)
 
     val length: Float = pathMeasure.length

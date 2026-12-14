@@ -16,7 +16,11 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 
-private val tempMatrix = android.graphics.Matrix()
+private val tempMatrices = object : ThreadLocal<android.graphics.Matrix>() {
+    override fun initialValue() = android.graphics.Matrix()
+}
+
+private val tempMatrix: android.graphics.Matrix get() = tempMatrices.get()!!
 
 internal actual fun MakeLinearGradient(
     from : Offset,

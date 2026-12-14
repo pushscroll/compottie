@@ -35,6 +35,7 @@ import io.github.alexzhirkevich.compottie.internal.content.nameOrDefault
 import io.github.alexzhirkevich.compottie.internal.effects.LayerEffectsState
 import io.github.alexzhirkevich.compottie.internal.helpers.DashType
 import io.github.alexzhirkevich.compottie.internal.helpers.StrokeDash
+import io.github.alexzhirkevich.compottie.internal.helpers.TrimPathScratch
 import io.github.alexzhirkevich.compottie.internal.helpers.applyTrimPath
 import io.github.alexzhirkevich.compottie.internal.platform.ExtendedPathMeasure
 import io.github.alexzhirkevich.compottie.internal.platform.GradientCache
@@ -99,6 +100,7 @@ internal abstract class BaseStrokeShape() : Shape, DrawingContent {
     private val pathGroups = mutableListOf<PathGroup>()
 
     private val trimPathPath = Path()
+    private val trimPathScratch = TrimPathScratch()
     private val path = Path()
     private val pathBuilder = PathBuilder()
     private val boundsPath = Path()
@@ -326,7 +328,7 @@ internal abstract class BaseStrokeShape() : Shape, DrawingContent {
                     0f
                 }
                 val endValue = min(((endLength - totalLength) / length), 1f)
-                trimPathPath.applyTrimPath(startValue, endValue, 0f)
+                trimPathPath.applyTrimPath(startValue, endValue, 0f, trimPathScratch)
                 canvas.drawPath(trimPathPath, paint)
             } else
                 if (currentLength + length < startLength || currentLength > endLength) {
@@ -344,7 +346,7 @@ internal abstract class BaseStrokeShape() : Shape, DrawingContent {
                     } else {
                         (endLength - currentLength) / length
                     }
-                    trimPathPath.applyTrimPath(startValue, endValue, 0f)
+                    trimPathPath.applyTrimPath(startValue, endValue, 0f, trimPathScratch)
                     canvas.drawPath(trimPathPath, paint)
                 }
             currentLength += length

@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.asSkiaPathMeasure
 import androidx.compose.ui.graphics.materializeSkiaPath
+import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.PathBuilder as SkPathBuilder
 
 internal actual fun ExtendedPathMeasure() : ExtendedPathMeasure = SkikoExtendedPathMeasure()
@@ -24,13 +25,14 @@ private class SkikoExtendedPathMeasure(
 private class SkikoPathBuilder() : PathBuilder {
 
     private val skikoPathBuilder = SkPathBuilder()
+    private val skikoMatrix = Matrix33.makeTranslate(0f, 0f)
 
     @OptIn(InternalComposeUiApi::class)
     override fun addPath(
         path: Path,
         matrix: Matrix
     ) {
-        skikoPathBuilder.addPath(path.materializeSkiaPath(), matrix = matrix.asSkia33())
+        skikoPathBuilder.addPath(path.materializeSkiaPath(), matrix = matrix.asSkia33(out = skikoMatrix))
     }
 
     @OptIn(InternalComposeUiApi::class)

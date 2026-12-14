@@ -47,8 +47,6 @@ internal actual fun MakeLinearGradient(
     localMatrix = matrix.asSkia33(coerceScale = true)
 ).asComposeShader()
 
-private val tmpMatrix = Matrix()
-
 internal actual fun MakeRadialGradient(
     center : Offset,
     radius : Float,
@@ -79,6 +77,7 @@ internal actual fun MakeRadialGradient(
         val focalOffsetX = highlightingLength * sin(angle)
         val focalOffsetY = highlightingLength * cos(angle)
 
+        val tmpMatrix = Matrix()
         tmpMatrix.resetToPivotedTransform(
             pivotX = center.x,
             pivotY = center.y,
@@ -120,10 +119,10 @@ internal actual fun MakeSweepGradient(
         }
 ).asComposeShader()
 
-private val _tmpMatrix33 = Matrix33.makeTranslate(0f,0f)
-
-
-internal fun Matrix.asSkia33(coerceScale : Boolean = false) : Matrix33 {
+internal fun Matrix.asSkia33(
+    coerceScale : Boolean = false,
+    out : Matrix33 = Matrix33.makeTranslate(0f, 0f),
+) : Matrix33 {
 
     // skiko shaders with zero scale cause crash
 
@@ -137,7 +136,7 @@ internal fun Matrix.asSkia33(coerceScale : Boolean = false) : Matrix33 {
         else -> values[Matrix.ScaleY]
     }
 
-    return _tmpMatrix33.apply {
+    return out.apply {
         mat[0] = scaleX
         mat[1] = values[Matrix.SkewX]
         mat[2] = values[Matrix.TranslateX]

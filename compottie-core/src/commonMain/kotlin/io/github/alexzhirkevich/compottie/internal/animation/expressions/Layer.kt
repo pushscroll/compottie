@@ -44,8 +44,6 @@ internal fun JSLayerToCompOrWorld(
     }
 }
 
-private val conversionMatrix = Matrix()
-
 private fun ScriptRuntime.convert(
     layer: Layer,
     point : List<Number>,
@@ -56,6 +54,8 @@ private fun ScriptRuntime.convert(
 
     val layerMatrix = layer.totalTransformMatrix(state, toComp = toComp)
     val compMatrix = state.thisComp.transformMatrix(state)
+
+    val conversionMatrix = Matrix()
 
     val offset = Offset(
         point[0].toFloat(),
